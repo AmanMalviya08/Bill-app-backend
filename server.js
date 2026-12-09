@@ -1,7 +1,6 @@
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
-const morgan = require('morgan');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 
@@ -34,7 +33,21 @@ app.use(cors({
 
 // ✅ Middleware
 app.use(express.json());
-app.use(morgan('dev'));
+
+// ✅ API Request/Response Logger (logs every hit across all routes)
+app.use((req, res, next) => {
+  const start = Date.now();
+  const time = new Date().toISOString();
+  console.log(`[${time}] ➡️  ${req.method} ${req.originalUrl}`);
+
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    const statusIcon = res.statusCode >= 400 ? '❌' : '✅';
+    console.log(`[${new Date().toISOString()}] ${statusIcon} ${req.method} ${req.originalUrl} -> ${res.statusCode} (${duration}ms)`);
+  });
+
+  next();
+});
 
 // ✅ Mount routes
 app.use('/api/auth', authRoutes);
