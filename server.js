@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
@@ -25,20 +26,9 @@ connectDB();
 // ✅ App setup
 const app = express();
 
-// ✅ Enable CORS for specific origins
-const allowedOrigins = [
-  'http://localhost:5173',
-  'https://sensational-brioche-dc91e2.netlify.app'
-];
-
+// ✅ Enable CORS for all origins
 app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
+  origin: true,
   credentials: true
 }));
 
@@ -60,7 +50,7 @@ app.use('/api/companies/:companyId/branches/:branchId/invoices', invoiceRoutes);
 
 // ✅ Root route
 app.get('/', (req, res) => {
-  res.status(200).send('🚀 Billing System API is running...');
+  res.status(200).sendFile(path.join(__dirname, 'services', 'serverStatus.html'));
 });
 
 // ✅ Error handler
